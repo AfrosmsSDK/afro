@@ -27,6 +27,9 @@
     "minimum-stability": "stable",
     "prefer-stable": true,
     "extra": {
+        "branch-alias": {
+            "dev-main": "1.x-dev"
+        },
         "laravel": {
             "providers": [
                 "AfroMessage\\Providers\\Laravel\\AfroMessageServiceProvider"
