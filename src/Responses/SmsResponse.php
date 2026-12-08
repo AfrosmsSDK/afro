@@ -7,7 +7,7 @@ namespace AfroMessage\Responses;
 final class SmsResponse
 {
     public function __construct(
-        private readonly array $data,
+        #[\SensitiveParameter] private readonly array $data,
         private readonly int $httpStatusCode
     ) {
     }
@@ -15,7 +15,8 @@ final class SmsResponse
     public function isSuccessful(): bool
     {
         return $this->httpStatusCode >= 200
-            && $this->httpStatusCode < 300;
+            && $this->httpStatusCode < 300
+            && (!array_key_exists('acknowledge', $this->data) || $this->data['acknowledge'] === 'success');
     }
 
     public function getHttpStatusCode(): int
@@ -27,7 +28,7 @@ final class SmsResponse
     {
         $code = $this->data['code'] ?? null;
 
-        return $code !== null ? (string) $code : null;
+        return is_string($code) || is_int($code) ? (string) $code : null;
     }
 
     public function getMessage(): ?string

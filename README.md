@@ -1,39 +1,31 @@
 # AfroMessage PHP SDK
 
-A PHP SDK for the AfroMessage SMS API.
+Send SMS through AfroMessage from PHP 8.1 or newer. Use the SDK directly or wire it into Laravel, Symfony, Laminas, Mezzio, or Slim.
 
-## Installation
+## Install
 
 ```bash
 composer require yoha/afromessage-php
 ```
 
-## Configuration
+Set `AFROMESSAGE_API_KEY` and `AFROMESSAGE_SENDER_NAME` in your application's environment. Set `AFROMESSAGE_IDENTIFIER_ID` if you use a specific short code.
 
-Create a `.env` file:
+## Choose your setup guide
 
-```
-API_KEY=your-api-key
-BASE_URL=https://api.afromessage.com/api
-IDENTIFIER_ID=your-identifier-id
-SENDER_NAME=your-sender-name
-```
+- [Vanilla PHP](docs/vanilla-php.md), including the CLI test example
+- [Laravel](docs/laravel.md)
+- [Symfony](docs/symfony.md)
+- [Laminas MVC](docs/laminas.md)
+- [Mezzio](docs/mezzio.md)
+- [Slim 4 with PHP-DI](docs/slim.md)
 
-Or use `config/afromessage.php`.
+See the [shared usage guide](docs/usage.md) for configuration, SMS responses, error handling, and upgrade notes.
 
-## Usage
-
-```php
-use AfroMessage\Facades\AfroMessage;
-
-$response = AfroMessage::sms()->send([
-    'to' => '+251900000000', // or array of numbers
-    'message' => 'Hello!',
-]);
-```
-
-## Testing
+## Test
 
 ```bash
-vendor/bin/phpunit
+composer install
+composer test
 ```
+
+On PHP 8.1 or 8.2, run `composer update` to resolve a compatible development toolchain. The unit suite uses mocked HTTP responses. Provider tests run when their optional framework packages are installed.

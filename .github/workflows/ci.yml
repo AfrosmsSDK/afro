@@ -1,0 +1,36 @@
+name: SDK checks
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        php: ['8.1', '8.3', '8.5']
+    steps:
+      - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@f3e473d116dcccaddc5834248c87452386958240 # 2.37.2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer
+          coverage: none
+      - run: composer validate --strict
+      - if: matrix.php == '8.5'
+        run: composer install --no-interaction --no-plugins --no-scripts
+      - if: matrix.php != '8.5'
+        run: composer update --no-interaction --no-plugins --no-scripts
+      - run: composer audit --locked
+      - run: composer test
+      - if: matrix.php == '8.5'
+        run: >-
+          composer require --dev --no-interaction --no-plugins --no-scripts --with-all-dependencies
+          laravel/framework:^13.0 symfony/framework-bundle:^8.0 laminas/laminas-servicemanager:^4.0
+          slim/slim:^4.0 php-di/php-di:^7.0
+      - if: matrix.php == '8.5'
+        run: composer test -- --filter ProvidersTest --fail-on-skipped

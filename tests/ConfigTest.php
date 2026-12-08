@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AfroMessage\Tests;
 
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use AfroMessage\Config;
 
@@ -65,5 +66,41 @@ final class ConfigTest extends TestCase
             'https://example.com',
             $config->getBaseUrl()
         );
+    }
+
+    #[DataProvider('unsafeUrls')]
+    public function testRejectsUnsafeBaseUrls(string $url): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new Config('test-key', $url);
+    }
+
+    public static function unsafeUrls(): iterable
+    {
+        yield ['http://example.com/api'];
+        yield ['https://username@example.com/api'];
+        yield ['https://example.com/api?override=1'];
+        yield ['https://example.com/api#fragment'];
+    }
+
+    public function testParsesEnvironmentConfiguration(): void
+    {
+        $values = Config::environmentValues(static fn (string $key) => [
+            'AFROMESSAGE_API_KEY' => 'preferred-key',
+            'API_KEY' => 'legacy-key',
+            'AFROMESSAGE_TIMEOUT' => '15',
+            'CACHE_ENABLED' => 'false',
+        ][$key] ?? null);
+        $config = Config::fromArray($values);
+
+        self::assertSame('preferred-key', $config->getApiKey());
+        self::assertSame(15, $config->getTimeout());
+        self::assertFalse($config->getCacheEnabled());
+    }
+
+    public function testRejectsHeaderControlCharacters(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        new Config("test-key\r\n");
     }
 }
