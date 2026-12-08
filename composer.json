@@ -1,0 +1,31 @@
+{
+    "name": "yoha/afromessage-php",
+    "description": "A PHP SDK for the AfroMessage SMS API",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.6",
+        "guzzlehttp/guzzle": "^7.9",
+        "symfony/dotenv": "^8.2",
+        "vlucas/phpdotenv": "^5.8"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^12.0",
+        "symfony/var-dumper": "^8.2"
+    },
+    "autoload": {
+        "psr-4": {
+            "AfroMessage\\": "src/"
+        },
+        "files": [
+            "src/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "AfroMessage\\Tests\\": "tests/"
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
