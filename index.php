@@ -8,7 +8,7 @@ use AfroMessage\Facades\AfroMessage;
 
 
 $recipient = ['+251949388825']; // Replace with the actual recipient phone number(s)
-$message = "Hello! Message from AfroMessage PHP SDK.";
+$message = "PHP! Message from Yoha PHP SDK.";
 
 try {
     $response = AfroMessage::sms()->send(['to' => $recipient,'message' => $message]);

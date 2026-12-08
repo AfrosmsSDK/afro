@@ -4,7 +4,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use AfroMessage\Facades\AfroMessage;
 
 $response = AfroMessage::sms()->send([
-    'to' => ['+251900000000', '+251911111111'],
+    'to' => ['+251949388825', '+251777388825'], // Replace with the actual recipient phone number(s)
     'message' => 'Hello from AfroMessage PHP SDK!',
 ]);
 

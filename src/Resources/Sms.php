@@ -12,10 +12,9 @@ final class Sms
         private readonly Client $client
     ) {}
 
-    public function send(array $data): array
+    public function send(array $data): mixed
     {
         $config = $this->client->getConfig();
-
         $data['from'] = $data['from'] ?? $config->getIdentifierId();
         $data['sender'] = $data['sender'] ?? $config->getSender();
 
@@ -35,32 +34,24 @@ final class Sms
             throw new InvalidArgumentException('The to field is required.');
         }
 
+        $recipients = [];
         if (is_string($data['to'])) {
             if (trim($data['to']) === '') {
                 throw new InvalidArgumentException('The to field must be a non-empty string.');
             }
-            $to = $data['to'];
+            $recipients[] = trim($data['to']);
         } elseif (is_array($data['to']) && $data['to'] !== []) {
-            $numbers = [];
             foreach ($data['to'] as $number) {
                 if (!is_string($number) || trim($number) === '') {
                     throw new InvalidArgumentException('Each recipient must be a non-empty string.');
                 }
-                $numbers[] = trim($number);
+                $recipients[] = trim($number);
             }
-            $to = implode(',', $numbers);
         } else {
             throw new InvalidArgumentException('The to field must be a string or array of strings.');
         }
 
-        $params = [
-            'from' => $data['from'],
-            'sender' => $data['sender'],
-            'to' => $to,
-            'message' => $data['message'],
-        ];
-
-
+        $callback = null;
         if (!empty($data['callback'])) {
             if (
                 !is_string($data['callback']) ||
@@ -70,10 +61,23 @@ final class Sms
                     'Callback must be a valid URL.'
                 );
             }
-
-            $params['callback'] = $data['callback'];
+            $callback = $data['callback'];
         }
 
-        return $this->client->request('GET', 'send', $params);
+        $responses = [];
+        foreach ($recipients as $recipient) {
+            $params = [
+                'from' => $data['from'],
+                'sender' => $data['sender'],
+                'to' => $recipient,
+                'message' => $data['message'],
+            ];
+            if ($callback !== null) {
+                $params['callback'] = $callback;
+            }
+            $responses[] = $this->client->request('GET', 'send', $params);
+        }
+
+        return count($responses) === 1 ? $responses[0] : $responses;
     }
 }
